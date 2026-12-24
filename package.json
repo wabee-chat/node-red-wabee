@@ -1,0 +1,22 @@
+{
+  "name": "@wabee/node-red-wabee",
+  "version": "0.1.0",
+  "description": "Node-RED nodes for Wabee: send WhatsApp messages, manage contacts, chats and campaigns, and start flows when customers reply",
+  "license": "MIT",
+  "homepage": "https://wabee.chat/integrations/node-red",
+  "keywords": ["node-red", "wabee", "whatsapp", "whatsapp-business", "whatsapp-api", "messaging", "chatbot"],
+  "author": { "name": "Wabee", "email": "support@wabee.chat" },
+  "repository": { "type": "git", "url": "git+https://github.com/wabee-chat/node-red-wabee.git" },
+  "bugs": { "url": "https://github.com/wabee-chat/node-red-wabee/issues" },
+  "engines": { "node": ">=18" },
+  "node-red": {
+    "version": ">=3.1.0",
+    "nodes": {
+      "wabee-account": "nodes/wabee-account.js",
+      "wabee": "nodes/wabee.js",
+      "wabee-trigger": "nodes/wabee-trigger.js"
+    }
+  },
+  "files": ["nodes", "lib", "resources", "examples", "CHANGELOG.md"],
+  "publishConfig": { "access": "public" }
+}
