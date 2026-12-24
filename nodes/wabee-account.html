@@ -1,0 +1,50 @@
+<script type="text/html" data-template-name="wabee-account">
+  <div class="form-row">
+    <label for="node-config-input-name"><i class="fa fa-tag"></i> Name</label>
+    <input type="text" id="node-config-input-name" placeholder="My shop">
+  </div>
+  <div class="form-row">
+    <label for="node-config-input-apiKey"><i class="fa fa-key"></i> API key</label>
+    <input type="password" id="node-config-input-apiKey" autocomplete="off">
+  </div>
+  <div class="form-row" style="margin-left:104px">
+    <button type="button" class="red-ui-button" id="wabee-check">Check the key</button>
+    <span id="wabee-check-result" style="margin-left:8px"></span>
+  </div>
+  <div class="form-tips" style="max-width:440px; margin-bottom:12px">In <a href="https://live.wabee.chat" target="_blank" rel="noopener">Wabee</a>, open <b>Developers → API</b> and create a key.</div>
+  <div class="form-row">
+    <label for="node-config-input-publicUrl"><i class="fa fa-globe"></i> Address</label>
+    <input type="text" id="node-config-input-publicUrl" placeholder="https://node-red.example.com">
+  </div>
+  <div class="form-tips" style="max-width:440px">Only for the <b>wabee trigger</b> node: the public https:// address of this Node-RED, so Wabee can reach it. Leave it empty if you only send.</div>
+</script>
+
+<script type="text/html" data-help-name="wabee-account">
+  <p>Connects to a workspace in <a href="https://wabee.chat" target="_blank" rel="noopener">Wabee</a>.</p>
+  <h3>Details</h3>
+  <p>The <b>API key</b> comes from <b>Developers → API</b> in Wabee. Owners and admins can create one. Node-RED keeps it with its credentials, so it isn't in exported flows.</p>
+  <p>The <b>address</b> is only needed for the <code>wabee trigger</code> node. It's where the internet finds this Node-RED, such as <code>https://node-red.example.com</code>. If your settings file has an <code>httpNodeRoot</code>, leave that part out: it's added for you.</p>
+</script>
+
+<script type="text/javascript">
+  RED.nodes.registerType('wabee-account', {
+    category: 'config',
+    defaults: {
+      name: { value: '' },
+      publicUrl: { value: '', validate: function (v) { return !v || /^https:\/\/[^/\s]+/.test(v) } },
+    },
+    credentials: { apiKey: { type: 'password' } },
+    label: function () { return this.name || 'Wabee' },
+    oneditprepare: function () {
+      const id = this.id
+      if (!this.publicUrl && location.protocol === 'https:') $('#node-config-input-publicUrl').val(location.origin)
+      $('#wabee-check').on('click', function () {
+        const typed = $('#node-config-input-apiKey').val()
+        const out = $('#wabee-check-result').css('color', '').text('Checking…')
+        $.ajax({ url: 'wabee/check', method: 'POST', contentType: 'application/json', data: JSON.stringify({ account: id, key: typed === '__PWRD__' ? '' : typed }) })
+          .done(function (r) { out.css('color', '#16a34a').text('Connected to ' + r.workspace) })
+          .fail(function (x) { out.css('color', '#dc2626').text((x.responseJSON && x.responseJSON.error) || 'Couldn’t check it') })
+      })
+    },
+  })
+</script>

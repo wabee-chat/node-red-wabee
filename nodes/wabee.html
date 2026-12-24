@@ -1,0 +1,83 @@
+<script type="text/html" data-template-name="wabee">
+  <div class="form-row">
+    <label for="node-input-name"><i class="fa fa-tag"></i> Name</label>
+    <input type="text" id="node-input-name">
+  </div>
+  <div class="form-row">
+    <label for="node-input-account"><i class="fa fa-key"></i> Account</label>
+    <input type="text" id="node-input-account">
+  </div>
+  <div class="form-row">
+    <label for="node-input-action"><i class="fa fa-whatsapp"></i> Do</label>
+    <select id="node-input-action" style="width:calc(100% - 110px)"></select>
+  </div>
+  <hr style="margin:14px 0">
+  <div id="wabee-form"></div>
+</script>
+
+<script type="text/html" data-help-name="wabee">
+  <p>Sends WhatsApp messages, and manages contacts, chats, campaigns and sequences in <a href="https://wabee.chat" target="_blank" rel="noopener">Wabee</a>.</p>
+  <h3>Inputs</h3>
+  <p>Each box takes a fixed value, or one from the message, the flow, an environment variable or a JSONata expression. To start with, the phone number comes from <code>msg.phone</code> and the text from <code>msg.payload</code>.</p>
+  <h3>Outputs</h3>
+  <dl class="message-properties">
+    <dt>payload <span class="property-type">object | array</span></dt>
+    <dd>Wabee's answer: for a sent message its <code>id</code>, for “Find contacts” a list. Everything else in the message stays as it was.</dd>
+  </dl>
+  <h3>Details</h3>
+  <p>WhatsApp lets you write freely within 24 hours of the customer's last message. Outside that, only <b>Send a template</b> arrives. People who opted out aren't sent anything: you get an error instead.</p>
+  <p>When something goes wrong, a <code>catch</code> node gets the message with Wabee's explanation in <code>msg.error.message</code> and the status in <code>msg.statusCode</code>. The node never tries again by itself, so nobody gets a message twice.</p>
+  <h3>References</h3>
+  <ul>
+    <li><a href="https://wabee.chat/developers" target="_blank" rel="noopener">Wabee for developers</a></li>
+    <li><a href="https://wabee.chat/developers/api-reference" target="_blank" rel="noopener">What each answer holds</a></li>
+  </ul>
+</script>
+
+<script src="resources/@wabee/node-red-wabee/actions.js"></script>
+<script src="resources/@wabee/node-red-wabee/form.js"></script>
+<script type="text/javascript">
+  RED.nodes.registerType('wabee', {
+    category: 'Wabee',
+    color: '#7FD1A0',
+    defaults: {
+      name: { value: '' },
+      account: { value: '', type: 'wabee-account', required: true },
+      action: { value: 'sendText', required: true },
+      fields: {
+        value: {},
+        // Node-RED only shows a reason from a check with two arguments.
+        validate: function (v, opt) {
+          const empty = window.WabeeActions ? WabeeActions.missing(this.action, v) : []
+          return !empty.length || 'Empty: ' + empty.join(', ')
+        },
+      },
+    },
+    inputs: 1,
+    outputs: 1,
+    icon: 'wabee.svg',
+    paletteLabel: 'wabee',
+    label: function () {
+      const a = window.WabeeActions && WabeeActions.actions[this.action]
+      return this.name || (a ? a.label : 'wabee')
+    },
+    labelStyle: function () { return this.name ? 'node_label_italic' : '' },
+    oneditprepare: function () {
+      const select = $('#node-input-action')
+      const groups = {}
+      for (const [value, a] of Object.entries(WabeeActions.actions)) {
+        groups[a.group] = groups[a.group] || $('<optgroup>', { label: a.group }).appendTo(select)
+        $('<option>', { value }).text(a.label).appendTo(groups[a.group])
+      }
+      select.val(this.action)
+      this.wabeeForm = WabeeForm($('#wabee-form'), this, this.account)
+      select.on('change', () => this.wabeeForm.setAction(select.val()))
+      $('#node-input-account').on('change', () => this.wabeeForm.setAccount($('#node-input-account').val()))
+    },
+    oneditsave: function () {
+      this.fields = this.wabeeForm.value()
+      delete this.wabeeForm
+    },
+    oneditcancel: function () { delete this.wabeeForm },
+  })
+</script>

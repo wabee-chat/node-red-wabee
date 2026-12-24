@@ -1,0 +1,93 @@
+<script type="text/html" data-template-name="wabee-trigger">
+  <div class="form-row">
+    <label for="node-input-name"><i class="fa fa-tag"></i> Name</label>
+    <input type="text" id="node-input-name">
+  </div>
+  <div class="form-row">
+    <label for="node-input-account"><i class="fa fa-key"></i> Account</label>
+    <input type="text" id="node-input-account">
+  </div>
+  <div class="form-tips" id="wabee-trigger-address" style="max-width:440px; margin-bottom:12px">Fill in this Node-RED's public https:// address in the account, so Wabee can reach it.</div>
+  <div class="form-row" style="display:flex">
+    <label style="flex:none"><i class="fa fa-bolt"></i> Start on</label>
+    <div id="wabee-trigger-events"></div>
+  </div>
+  <div class="form-row" id="wabee-trigger-statuses-row" style="display:flex">
+    <label style="flex:none"><i class="fa fa-check"></i> Statuses</label>
+    <div id="wabee-trigger-statuses"></div>
+  </div>
+</script>
+
+<script type="text/html" data-help-name="wabee-trigger">
+  <p>Starts a flow when a customer writes on WhatsApp, or something else happens in Wabee.</p>
+  <h3>Outputs</h3>
+  <dl class="message-properties">
+    <dt>payload <span class="property-type">object</span></dt>
+    <dd>what happened. A new message has <code>payload.text</code>, <code>payload.name</code> and <code>payload.type</code>. The answers to a form are in <code>payload.answers</code>.</dd>
+    <dt>phone <span class="property-type">string</span></dt>
+    <dd>the customer's phone number. The <code>wabee</code> node reads it, so wire that one behind this one to answer.</dd>
+    <dt>topic <span class="property-type">string</span></dt>
+    <dd>the event, such as <code>message.received</code>.</dd>
+    <dt>event <span class="property-type">object</span></dt>
+    <dd>its <code>id</code>, <code>name</code>, time (<code>at</code>) and <code>workspaceId</code>.</dd>
+  </dl>
+  <h3>Details</h3>
+  <p>Wabee has to reach this Node-RED from the internet: the account needs its public <code>https://</code> address. Webhooks need the Growth plan or higher in Wabee.</p>
+  <p>Click <b>Deploy</b> and the node adds its own webhook in Wabee. It takes it away when you delete the node. If <code>httpNodeAuth</code> is set in your settings file, Node-RED asks Wabee for a password and turns its events away.</p>
+  <h3>References</h3>
+  <ul><li><a href="https://wabee.chat/developers/webhooks" target="_blank" rel="noopener">What each event holds</a></li></ul>
+</script>
+
+<script src="resources/@wabee/node-red-wabee/actions.js"></script>
+<script type="text/javascript">
+  (function () {
+    const STATUSES = ['sent', 'delivered', 'read', 'failed']
+    const boxes = (parent, items, on) => {
+      parent.empty()
+      items.forEach(([value, label]) => {
+        $('<label>', { style: 'width:auto; display:block; margin-bottom:4px' }).append(
+          $('<input>', { type: 'checkbox', value, style: 'width:auto; margin:0 8px 0 0; vertical-align:baseline' }).prop('checked', on.includes(value)), document.createTextNode(label),
+        ).appendTo(parent)
+      })
+    }
+    const ticked = (parent) => $(parent).find('input:checked').map(function () { return this.value }).get()
+
+    RED.nodes.registerType('wabee-trigger', {
+      category: 'Wabee',
+      color: '#7FD1A0',
+      defaults: {
+        name: { value: '' },
+        account: { value: '', type: 'wabee-account', required: true },
+        events: { value: ['message.received'], validate: function (v) { return Array.isArray(v) && v.length > 0 } },
+        statuses: { value: ['delivered', 'read', 'failed'] },
+      },
+      inputs: 0,
+      outputs: 1,
+      icon: 'wabee.svg',
+      paletteLabel: 'wabee trigger',
+      label: function () {
+        if (this.name) return this.name
+        const events = this.events || []
+        const known = window.WabeeActions && WabeeActions.events.find((e) => e[0] === events[0])
+        return events.length === 1 && known ? known[1] : 'wabee trigger'
+      },
+      labelStyle: function () { return this.name ? 'node_label_italic' : '' },
+      oneditprepare: function () {
+        boxes($('#wabee-trigger-events'), WabeeActions.events, this.events || [])
+        boxes($('#wabee-trigger-statuses'), STATUSES.map((s) => [s, s]), this.statuses || [])
+        const show = () => {
+          $('#wabee-trigger-statuses-row').toggle(ticked('#wabee-trigger-events').includes('message.status'))
+          const account = RED.nodes.node($('#node-input-account').val())
+          $('#wabee-trigger-address').toggle(!!account && !account.publicUrl)
+        }
+        $('#wabee-trigger-events').on('change', show)
+        $('#node-input-account').on('change', show)
+        show()
+      },
+      oneditsave: function () {
+        this.events = ticked('#wabee-trigger-events')
+        this.statuses = ticked('#wabee-trigger-statuses')
+      },
+    })
+  })()
+</script>
