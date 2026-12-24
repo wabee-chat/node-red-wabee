@@ -1,0 +1,250 @@
+[
+  {
+    "id": "wabeeex200000001",
+    "type": "tab",
+    "label": "Answer customers with buttons",
+    "disabled": false,
+    "info": ""
+  },
+  {
+    "id": "wabeeacct0000001",
+    "type": "wabee-account",
+    "name": "My shop",
+    "publicUrl": ""
+  },
+  {
+    "id": "wabeeex200000002",
+    "type": "comment",
+    "z": "wabeeex200000001",
+    "name": "Fill in the address of this Node-RED in the Wabee account, so Wabee can reach it",
+    "info": "",
+    "x": 370,
+    "y": 60,
+    "wires": []
+  },
+  {
+    "id": "wabeeex200000003",
+    "type": "wabee-trigger",
+    "z": "wabeeex200000001",
+    "name": "",
+    "account": "wabeeacct0000001",
+    "events": [
+      "message.received"
+    ],
+    "statuses": [
+      "delivered",
+      "read",
+      "failed"
+    ],
+    "x": 160,
+    "y": 140,
+    "wires": [
+      [
+        "wabeeex200000004"
+      ]
+    ]
+  },
+  {
+    "id": "wabeeex200000004",
+    "type": "switch",
+    "z": "wabeeex200000001",
+    "name": "What did they write?",
+    "property": "payload.text",
+    "propertyType": "msg",
+    "rules": [
+      {
+        "t": "eq",
+        "v": "Opening hours",
+        "vt": "str"
+      },
+      {
+        "t": "eq",
+        "v": "Talk to someone",
+        "vt": "str"
+      },
+      {
+        "t": "else"
+      }
+    ],
+    "checkall": "false",
+    "repair": false,
+    "outputs": 3,
+    "x": 400,
+    "y": 140,
+    "wires": [
+      [
+        "wabeeex200000005"
+      ],
+      [
+        "wabeeex200000006"
+      ],
+      [
+        "wabeeex200000007"
+      ]
+    ]
+  },
+  {
+    "id": "wabeeex200000005",
+    "type": "wabee",
+    "z": "wabeeex200000001",
+    "name": "Send the opening hours",
+    "account": "wabeeacct0000001",
+    "action": "sendText",
+    "fields": {
+      "phone": {
+        "type": "msg",
+        "value": "phone"
+      },
+      "text": {
+        "type": "str",
+        "value": "We’re open Monday to Friday, 9 to 5."
+      },
+      "from": {
+        "type": "pick",
+        "value": ""
+      },
+      "idempotencyKey": {
+        "type": "str",
+        "value": ""
+      }
+    },
+    "x": 650,
+    "y": 80,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "wabeeex200000006",
+    "type": "wabee",
+    "z": "wabeeex200000001",
+    "name": "Leave the chat open for the team",
+    "account": "wabeeacct0000001",
+    "action": "reopenChat",
+    "fields": {
+      "phone": {
+        "type": "msg",
+        "value": "phone"
+      },
+      "number": {
+        "type": "pick",
+        "value": ""
+      }
+    },
+    "x": 650,
+    "y": 140,
+    "wires": [
+      [
+        "wabeeex200000009"
+      ]
+    ]
+  },
+  {
+    "id": "wabeeex200000007",
+    "type": "wabee",
+    "z": "wabeeex200000001",
+    "name": "Ask with two buttons",
+    "account": "wabeeacct0000001",
+    "action": "sendButtons",
+    "fields": {
+      "phone": {
+        "type": "msg",
+        "value": "phone"
+      },
+      "text": {
+        "type": "jsonata",
+        "value": "\"Hi \" & payload.name & \"! How can we help?\""
+      },
+      "buttons": {
+        "type": "rows",
+        "value": "",
+        "rows": [
+          {
+            "title": {
+              "type": "str",
+              "value": "Opening hours"
+            }
+          },
+          {
+            "title": {
+              "type": "str",
+              "value": "Talk to someone"
+            }
+          }
+        ]
+      },
+      "from": {
+        "type": "pick",
+        "value": ""
+      },
+      "idempotencyKey": {
+        "type": "str",
+        "value": ""
+      }
+    },
+    "x": 620,
+    "y": 200,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "wabeeex200000009",
+    "type": "wabee",
+    "z": "wabeeex200000001",
+    "name": "Say someone will answer",
+    "account": "wabeeacct0000001",
+    "action": "sendText",
+    "fields": {
+      "phone": {
+        "type": "msg",
+        "value": "phone"
+      },
+      "text": {
+        "type": "str",
+        "value": "Thanks! Someone from our team will answer you here."
+      },
+      "from": {
+        "type": "pick",
+        "value": ""
+      },
+      "idempotencyKey": {
+        "type": "str",
+        "value": ""
+      }
+    },
+    "x": 920,
+    "y": 140,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "wabeeex20000008a",
+    "type": "catch",
+    "z": "wabeeex200000001",
+    "name": "",
+    "scope": null,
+    "uncaught": false,
+    "x": 130,
+    "y": 280,
+    "wires": [
+      [
+        "wabeeex20000008b"
+      ]
+    ]
+  },
+  {
+    "id": "wabeeex20000008b",
+    "type": "debug",
+    "z": "wabeeex200000001",
+    "name": "What went wrong",
+    "active": true,
+    "tosidebar": true,
+    "complete": "error.message",
+    "targetType": "msg",
+    "x": 350,
+    "y": 280,
+    "wires": []
+  }
+]

@@ -1,0 +1,183 @@
+[
+  {
+    "id": "wabeeex300000001",
+    "type": "tab",
+    "label": "Order webhook to WhatsApp template",
+    "disabled": false,
+    "info": ""
+  },
+  {
+    "id": "wabeeacct0000001",
+    "type": "wabee-account",
+    "name": "My shop",
+    "publicUrl": ""
+  },
+  {
+    "id": "wabeeex300000002",
+    "type": "comment",
+    "z": "wabeeex300000001",
+    "name": "Your shop posts { \"phone\": \"+1…\", \"name\": \"Emma\", \"order\": \"1042\" } to /order. Choose your own template in the green node.",
+    "info": "",
+    "x": 480,
+    "y": 60,
+    "wires": []
+  },
+  {
+    "id": "wabeeex300000003",
+    "type": "http in",
+    "z": "wabeeex300000001",
+    "name": "",
+    "url": "/order",
+    "method": "post",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 130,
+    "y": 140,
+    "wires": [
+      [
+        "wabeeex300000004"
+      ]
+    ]
+  },
+  {
+    "id": "wabeeex300000004",
+    "type": "wabee",
+    "z": "wabeeex300000001",
+    "name": "Save the customer",
+    "account": "wabeeacct0000001",
+    "action": "saveContact",
+    "fields": {
+      "phone": {
+        "type": "msg",
+        "value": "req.body.phone"
+      },
+      "name": {
+        "type": "msg",
+        "value": "req.body.name"
+      },
+      "email": {
+        "type": "str",
+        "value": ""
+      },
+      "tags": {
+        "type": "str",
+        "value": "customer"
+      },
+      "removeTags": {
+        "type": "pick",
+        "value": ""
+      },
+      "optIn": {
+        "type": "pick",
+        "value": ""
+      },
+      "attributes": {
+        "type": "boxes",
+        "value": ""
+      }
+    },
+    "x": 330,
+    "y": 140,
+    "wires": [
+      [
+        "wabeeex300000005"
+      ]
+    ]
+  },
+  {
+    "id": "wabeeex300000005",
+    "type": "wabee",
+    "z": "wabeeex300000001",
+    "name": "Confirm the order",
+    "account": "wabeeacct0000001",
+    "action": "sendTemplate",
+    "fields": {
+      "phone": {
+        "type": "msg",
+        "value": "req.body.phone"
+      },
+      "template": {
+        "type": "str",
+        "value": "order_received:en"
+      },
+      "templateValues": {
+        "type": "json",
+        "value": "{\"variables\":{\"1\":\"there\"}}"
+      },
+      "name": {
+        "type": "str",
+        "value": ""
+      },
+      "from": {
+        "type": "pick",
+        "value": ""
+      },
+      "idempotencyKey": {
+        "type": "msg",
+        "value": "req.body.order"
+      }
+    },
+    "x": 560,
+    "y": 140,
+    "wires": [
+      [
+        "wabeeex300000006"
+      ]
+    ]
+  },
+  {
+    "id": "wabeeex300000006",
+    "type": "http response",
+    "z": "wabeeex300000001",
+    "name": "",
+    "statusCode": "",
+    "headers": {},
+    "x": 750,
+    "y": 140,
+    "wires": []
+  },
+  {
+    "id": "wabeeex300000007",
+    "type": "catch",
+    "z": "wabeeex300000001",
+    "name": "",
+    "scope": null,
+    "uncaught": false,
+    "x": 130,
+    "y": 220,
+    "wires": [
+      [
+        "wabeeex300000008"
+      ]
+    ]
+  },
+  {
+    "id": "wabeeex300000008",
+    "type": "change",
+    "z": "wabeeex300000001",
+    "name": "Tell the shop what went wrong",
+    "rules": [
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "{\"error\": error.message}",
+        "tot": "jsonata"
+      },
+      {
+        "t": "set",
+        "p": "statusCode",
+        "pt": "msg",
+        "to": "500",
+        "tot": "num"
+      }
+    ],
+    "x": 370,
+    "y": 220,
+    "wires": [
+      [
+        "wabeeex300000006"
+      ]
+    ]
+  }
+]

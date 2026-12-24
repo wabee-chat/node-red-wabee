@@ -1,0 +1,129 @@
+[
+  {
+    "id": "wabeeex100000001",
+    "type": "tab",
+    "label": "Send a WhatsApp message",
+    "disabled": false,
+    "info": ""
+  },
+  {
+    "id": "wabeeacct0000001",
+    "type": "wabee-account",
+    "name": "My shop",
+    "publicUrl": ""
+  },
+  {
+    "id": "wabeeex100000002",
+    "type": "comment",
+    "z": "wabeeex100000001",
+    "name": "Put your own number in the inject node, and write to your business on WhatsApp first",
+    "info": "",
+    "x": 380,
+    "y": 60,
+    "wires": []
+  },
+  {
+    "id": "wabeeex100000003",
+    "type": "inject",
+    "z": "wabeeex100000001",
+    "name": "Click to send",
+    "props": [
+      {
+        "p": "phone",
+        "v": "+14155550123",
+        "vt": "str"
+      },
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "Hello from Node-RED",
+    "payloadType": "str",
+    "x": 150,
+    "y": 120,
+    "wires": [
+      [
+        "wabeeex100000004"
+      ]
+    ]
+  },
+  {
+    "id": "wabeeex100000004",
+    "type": "wabee",
+    "z": "wabeeex100000001",
+    "name": "",
+    "account": "wabeeacct0000001",
+    "action": "sendText",
+    "fields": {
+      "phone": {
+        "type": "msg",
+        "value": "phone"
+      },
+      "text": {
+        "type": "msg",
+        "value": "payload"
+      },
+      "from": {
+        "type": "pick",
+        "value": ""
+      },
+      "idempotencyKey": {
+        "type": "str",
+        "value": ""
+      }
+    },
+    "x": 350,
+    "y": 120,
+    "wires": [
+      [
+        "wabeeex100000005"
+      ]
+    ]
+  },
+  {
+    "id": "wabeeex100000005",
+    "type": "debug",
+    "z": "wabeeex100000001",
+    "name": "What Wabee said",
+    "active": true,
+    "tosidebar": true,
+    "complete": "payload",
+    "targetType": "msg",
+    "x": 560,
+    "y": 120,
+    "wires": []
+  },
+  {
+    "id": "wabeeex10000006a",
+    "type": "catch",
+    "z": "wabeeex100000001",
+    "name": "",
+    "scope": null,
+    "uncaught": false,
+    "x": 130,
+    "y": 200,
+    "wires": [
+      [
+        "wabeeex10000006b"
+      ]
+    ]
+  },
+  {
+    "id": "wabeeex10000006b",
+    "type": "debug",
+    "z": "wabeeex100000001",
+    "name": "What went wrong",
+    "active": true,
+    "tosidebar": true,
+    "complete": "error.message",
+    "targetType": "msg",
+    "x": 350,
+    "y": 200,
+    "wires": []
+  }
+]
